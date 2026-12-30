@@ -2,8 +2,24 @@ name: probe
 on: push
 permissions: {}
 jobs:
-  probe:
+  plain:
+    name: Plain Name
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - run: nproc; free -g; df -h / ; docker --version
+    strategy:
+      matrix:
+        part: ${{ fromJSON(vars.NOT_SET == 'github' && '[0,1,2]' || '[0]') }}
+    steps: [{run: "true"}]
+  expr:
+    name: Expression Name${{ vars.NOT_SET == 'github' && format(' ({0})', matrix.part) || '' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        part: ${{ fromJSON(vars.NOT_SET == 'github' && '[0,1,2]' || '[0]') }}
+    steps: [{run: "true"}]
+  expr3:
+    name: Three${{ vars.NOT_SET != 'github' && format(' ({0})', matrix.part) || '' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        part: ${{ fromJSON(vars.NOT_SET != 'github' && '[0,1,2]' || '[0]') }}
+    steps: [{run: "true"}]
