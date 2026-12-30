@@ -104,9 +104,9 @@ jobs:
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'release/') || github.base_ref != 'main' ||
        github.event.action == 'ready_for_review' || (github.event.action == 'labeled' && github.event.label.name == 'ci:run-release'))
-    runs-on: [self-hosted, Linux, X64, nyx-ci, trusted]
+    runs-on: ubuntu-24.04
     # Judge gates should fail fast if checkout/dependency/git plumbing hangs.
-    timeout-minutes: 15
+    timeout-minutes: 45
     container:
       image: python:3.14-bookworm@sha256:3fe825da0a80fa8e2cd79baadeb76b03c0ddf3d6cdbc8346778a0208b9d6038c
     env:
@@ -168,7 +168,7 @@ jobs:
   # additional diagnostic and is intentionally outside branch protection.
   judge-gates-success:
     name: Judge gates success
-    runs-on: [self-hosted, Linux, X64, nyx-ci, trusted]
+    runs-on: ubuntu-24.04
     needs:
       - check-override-rate
     if: >-
