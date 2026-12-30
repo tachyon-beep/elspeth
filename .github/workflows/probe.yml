@@ -2,24 +2,47 @@ name: probe
 on: push
 permissions: {}
 jobs:
-  plain:
-    name: Plain Name
+  a:
+    name: Ours Running
+    if: true
+    runs-on: ubuntu-24.04
+    strategy: ${{ fromJSON(vars.NOT_SET == 'github' && '{"fail-fast":false,"matrix":{"part":[0,1,2]}}' || '{"fail-fast":false}') }}
+    env:
+      P: x${{ vars.NOT_SET == 'github' && format('-{0}', matrix.part) || '' }}
+    steps:
+      - run: echo "RESULT index=${{ strategy.job-index }} total=${{ strategy.job-total }} path=$P"
+  b:
+    name: Ours Skipped
+    if: false
+    runs-on: ubuntu-24.04
+    strategy: ${{ fromJSON(vars.NOT_SET == 'github' && '{"fail-fast":false,"matrix":{"part":[0,1,2]}}' || '{"fail-fast":false}') }}
+    env:
+      P: x${{ vars.NOT_SET == 'github' && format('-{0}', matrix.part) || '' }}
+    steps:
+      - run: echo "RESULT index=${{ strategy.job-index }} total=${{ strategy.job-total }} path=$P"
+  c:
+    name: Github Running
+    if: true
+    runs-on: ubuntu-24.04
+    strategy: ${{ fromJSON(vars.NOT_SET != 'github' && '{"fail-fast":false,"matrix":{"part":[0,1,2]}}' || '{"fail-fast":false}') }}
+    env:
+      P: x${{ vars.NOT_SET != 'github' && format('-{0}', matrix.part) || '' }}
+    steps:
+      - run: echo "RESULT index=${{ strategy.job-index }} total=${{ strategy.job-total }} path=$P"
+  d:
+    name: Github Skipped
+    if: false
+    runs-on: ubuntu-24.04
+    strategy: ${{ fromJSON(vars.NOT_SET != 'github' && '{"fail-fast":false,"matrix":{"part":[0,1,2]}}' || '{"fail-fast":false}') }}
+    env:
+      P: x${{ vars.NOT_SET != 'github' && format('-{0}', matrix.part) || '' }}
+    steps:
+      - run: echo "RESULT index=${{ strategy.job-index }} total=${{ strategy.job-total }} path=$P"
+  e:
+    name: Expr Skipped${{ vars.NOT_SET == 'github' && format(' ({0})', matrix.part) || '' }}
+    if: false
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        part: ${{ fromJSON(vars.NOT_SET == 'github' && '[0,1,2]' || '[0]') }}
-    steps: [{run: "true"}]
-  expr:
-    name: Expression Name${{ vars.NOT_SET == 'github' && format(' ({0})', matrix.part) || '' }}
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        part: ${{ fromJSON(vars.NOT_SET == 'github' && '[0,1,2]' || '[0]') }}
-    steps: [{run: "true"}]
-  expr3:
-    name: Three${{ vars.NOT_SET != 'github' && format(' ({0})', matrix.part) || '' }}
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        part: ${{ fromJSON(vars.NOT_SET != 'github' && '[0,1,2]' || '[0]') }}
+        part: [0]
     steps: [{run: "true"}]
